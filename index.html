@@ -1,0 +1,1778 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/>```html
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>تخته‌یار | تخته مجازی حرفه‌ای ریاضی</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Persian Font: Vazirmatn -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <!-- PDF.js for Book/PDF rendering -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    :root {
+      --font-fa: 'Vazirmatn', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-fa);
+      background: #ffffff;
+    }
+    input, textarea, select {
+      user-select: text;
+      font-family: var(--font-fa);
+    }
+
+    /* Scrollbar styling for toolbar drawers */
+    .thin-scroll::-webkit-scrollbar {
+      height: 5px;
+      width: 5px;
+    }
+    .thin-scroll::-webkit-scrollbar-track {
+      background: rgba(255,255,255,0.15);
+      border-radius: 99px;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255,255,255,0.45);
+      border-radius: 99px;
+    }
+
+    /* Animated Sticker Keyframes */
+    @keyframes bouncePoint {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-10px) scale(1.06); }
+    }
+    @keyframes waveHand {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(18deg); }
+      50% { transform: rotate(-10deg); }
+      75% { transform: rotate(14deg); }
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.85); opacity: 1; }
+      50% { transform: scale(1.15); opacity: 0.55; }
+      100% { transform: scale(0.85); opacity: 1; }
+    }
+    @keyframes twinkleStar {
+      0%, 100% { transform: scale(1) rotate(0deg); filter: brightness(1); }
+      50% { transform: scale(1.18) rotate(12deg); filter: brightness(1.3); }
+    }
+    @keyframes glowBulb {
+      0%, 100% { filter: drop-shadow(0 0 2px #facc15); transform: scale(1); }
+      50% { filter: drop-shadow(0 0 14px #f59e0b); transform: scale(1.08); }
+    }
+    @keyframes slideArrow {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(-12px); }
+    }
+    .anim-bounce { animation: bouncePoint 1s infinite ease-in-out; }
+    .anim-wave { animation: waveHand 1.2s infinite ease-in-out; transform-origin: 70% 80%; }
+    .anim-pulse { animation: pulseRing 1.3s infinite ease-in-out; }
+    .anim-twinkle { animation: twinkleStar 1.4s infinite ease-in-out; }
+    .anim-glow { animation: glowBulb 1.5s infinite ease-in-out; }
+    .anim-slide { animation: slideArrow 1s infinite ease-in-out; }
+
+    /* Board Object Handles */
+    .board-object {
+      position: absolute;
+      touch-action: none;
+      cursor: move;
+      transform-origin: center center;
+    }
+    .board-object.selected {
+      outline: 2px dashed #4f46e5;
+      outline-offset: 4px;
+    }
+    .obj-handle {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+      z-index: 20;
+      touch-action: none;
+    }
+    .handle-resize {
+      bottom: -14px;
+      left: -14px;
+      background: #4f46e5;
+      color: #fff;
+      cursor: nesw-resize;
+    }
+    .handle-rotate {
+      top: -28px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0ea5e9;
+      color: #fff;
+      cursor: grab;
+    }
+    .handle-delete {
+      top: -14px;
+      right: -14px;
+      background: #ef4444;
+      color: #fff;
+      cursor: pointer;
+    }
+    .handle-sym {
+      top: -14px;
+      left: -14px;
+      background: #10b981;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    /* Fullscreen embedded HTML game player */
+    #gamePlayerOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: #000;
+      display: none;
+    }
+    #gamePlayerOverlay iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    /* Canvas Layering */
+    #boardStage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      overflow: hidden;
+      background: #ffffff;
+      touch-action: none;
+    }
+    .stage-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    #bgCanvas { z-index: 1; pointer-events: none; }
+    #bookLayer { z-index: 2; pointer-events: none; overflow: hidden; }
+    #gridDetectCanvas { z-index: 3; pointer-events: none; }
+    #drawCanvas { z-index: 4; touch-action: none; }
+    #objectsLayer { z-index: 5; pointer-events: none; }
+    #objectsLayer .board-object { pointer-events: auto; }
+    #laserCanvas { z-index: 6; pointer-events: none; }
+    #pointerLayer { z-index: 7; pointer-events: none; }
+
+    /* Curtain & Spotlight overlays */
+    .curtain-shade {
+      position: absolute;
+      left: 0;
+      right: 0;
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.35);
+      touch-action: none;
+    }
+    .spotlight-mask {
+      position: absolute;
+      inset: 0;
+      z-index: 28;
+      pointer-events: none;
+    }
+    .spotlight-handle {
+      position: absolute;
+      z-index: 29;
+      border: 3px solid #facc15;
+      border-radius: 999px;
+      cursor: move;
+      touch-action: none;
+      box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.72);
+    }
+
+    /* Toast notification */
+    #toastBox {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    #toastBox.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(-6px);
+    }
+
+    /* Toolbar button active state */
+    .tool-btn {
+      transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+    .tool-btn:active {
+      transform: scale(0.94);
+    }
+    .tool-btn.active {
+      background: #ffffff !important;
+      color: #4338ca !important;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+    .cat-btn.active {
+      background: rgba(255,255,255,0.98) !important;
+      color: #4338ca !important;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    }
+  </style>
+</head>
+<body class="flex flex-col h-screen w-screen overflow-hidden">
+
+  <!-- Fullscreen Game Player (only visible when opening a shared game link) -->
+  <div id="gamePlayerOverlay">
+    <iframe id="gamePlayerFrame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-pointer-lock"></iframe>
+  </div>
+
+  <!-- Main Application Shell -->
+  <div id="appShell" class="flex flex-col h-full w-full overflow-hidden">
+
+    <!-- TOP TOOLBAR ZONE (Drawer expands ABOVE category row so board canvas is never covered) -->
+    <header id="topToolbar" class="relative z-40 shrink-0 w-full shadow-lg bg-gradient-to-l from-indigo-700 via-purple-700 to-fuchsia-600 text-white">
+
+      <!-- 1) Expandable Category Drawer (opens INSIDE top bar, ABOVE category tabs) -->
+      <div id="categoryDrawer" class="hidden w-full bg-slate-900/95 border-b border-white/15 px-2 py-2">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span id="drawerTitle" class="text-xs sm:text-sm font-bold text-amber-300 px-1"></span>
+          <button onclick="closeDrawer()" class="px-2.5 py-0.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold transition">بستن پنل ✕</button>
+        </div>
+        <div id="drawerContent" class="flex items-center gap-2 overflow-x-auto thin-scroll pb-1"></div>
+      </div>
+
+      <!-- 2) Primary Drawing Tools Row + Brand + Join Channel Button (TOP LEFT) -->
+      <div class="flex items-center justify-between gap-1.5 px-2 py-1.5 border-b border-white/15 overflow-x-auto thin-scroll">
+        <!-- Right: Brand + Quick Drawing Tools -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <div class="flex items-center gap-1.5 pl-2 ml-1 border-l border-white/25">
+            <div class="w-8 h-8 rounded-xl bg-white text-indigo-700 flex items-center justify-center font-black text-base shadow">ت</div>
+            <span class="font-extrabold text-sm sm:text-base tracking-tight hidden sm:inline">تخته‌یار</span>
+          </div>
+
+          <!-- Core Drawing Tools -->
+          <button data-tool="select" class="tool-btn active flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold" title="انتخاب و جابجایی">🖱️ <span class="hidden md:inline">انتخاب</span></button>
+          <button data-tool="pen" class="tool-btn flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold" title="قلم آزاد">✏️ <span class="hidden md:inline">قلم</span></button>
+          <button data-tool="smart" class="tool-btn flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold" title="قلم هوشمند (تشخیص خودکار شکل)">✨ <span class="hidden md:inline">هوشمند</span></button>
+          <button data-tool="line" class="tool-btn flex items-center gap-1 px-2 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold" title="خط صاف">📏 <span class="hidden lg:inline">خط</span></button>
+          <button data-tool="dashed" class="tool-btn flex items-center gap-1 px-2 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold" title="خط‌چین">┄</button>
+          <button data-tool="highlighter" class="tool-btn flex items-center gap-1 px-2 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold" title="هایلایت">🖍️</button>
+          <button data-tool="eraser" class="tool-btn flex items-center gap-1 px-2 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold" title="پاک‌کن (فقط نوشته‌ها)">🧽</button>
+          <button data-tool="laser" class="tool-btn flex items-center gap-1 px-2 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold" title="لیزر">🔴</button>
+          <button data-tool="finger" class="tool-btn flex items-center gap-1 px-2 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold" title="اشاره‌گر انگشت">👆</button>
+          <button data-tool="arrowptr" class="tool-btn flex items-center gap-1 px-2 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold" title="فلش موس متحرک">➤</button>
+          <button data-tool="text" class="tool-btn flex items-center gap-1 px-2 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold" title="افزودن متن">🔤</button>
+
+          <!-- Color Palette + Thickness -->
+          <div class="flex items-center gap-1 px-2 py-1 rounded-xl bg-black/20">
+            <button class="color-swatch w-5 h-5 rounded-full border-2 border-white shadow" style="background:#111827" data-color="#111827" title="مشکی"></button>
+            <button class="color-swatch w-5 h-5 rounded-full border-2 border-transparent shadow" style="background:#2563eb" data-color="#2563eb" title="آبی"></button>
+            <button class="color-swatch w-5 h-5 rounded-full border-2 border-transparent shadow" style="background:#dc2626" data-color="#dc2626" title="قرمز"></button>
+            <button class="color-swatch w-5 h-5 rounded-full border-2 border-transparent shadow" style="background:#16a34a" data-color="#16a34a" title="سبز"></button>
+            <button class="color-swatch w-5 h-5 rounded-full border-2 border-transparent shadow" style="background:#ea580c" data-color="#ea580c" title="نارنجی"></button>
+            <button class="color-swatch w-5 h-5 rounded-full border-2 border-transparent shadow" style="background:#9333ea" data-color="#9333ea" title="بنفش"></button>
+            <input type="color" id="customColorPicker" value="#111827" class="w-5 h-5 rounded-full cursor-pointer border-0 bg-transparent p-0" title="رنگ دلخواه">
+            <input type="range" id="strokeWidthRange" min="1" max="28" value="4" class="w-14 sm:w-20 accent-amber-400 cursor-pointer" title="ضخامت خط">
+            <span id="strokeWidthVal" class="text-[11px] font-bold w-4 text-center">۴</span>
+          </div>
+
+          <!-- History & Board Actions -->
+          <div class="flex items-center gap-1">
+            <button id="undoBtn" class="px-2 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold" title="برگشت">↩️</button>
+            <button id="redoBtn" class="px-2 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold" title="تکرار">↪️</button>
+            <button id="clearBoardBtn" class="px-2 py-1.5 rounded-xl bg-rose-500/80 hover:bg-rose-500 text-xs font-bold" title="پاک کردن تخته">🗑️</button>
+          </div>
+
+          <!-- Multi-page controls -->
+          <div class="flex items-center gap-1 px-1.5 py-1 rounded-xl bg-black/20 text-xs font-bold">
+            <button id="prevPageBtn" class="px-1.5 py-0.5 rounded-lg hover:bg-white/20" title="صفحه قبل">◀</button>
+            <span id="pageIndicator" class="px-1 whitespace-nowrap">۱ / ۱</span>
+            <button id="nextPageBtn" class="px-1.5 py-0.5 rounded-lg hover:bg-white/20" title="صفحه بعد">▶</button>
+            <button id="addPageBtn" class="px-1.5 py-0.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white" title="صفحه جدید">＋</button>
+          </div>
+
+          <!-- Calculator & Video Recorder quick toggles -->
+          <button id="toggleCalcBtn" class="px-2.5 py-1.5 rounded-xl bg-amber-400 text-slate-900 hover:bg-amber-300 text-xs font-extrabold shadow" title="ماشین‌حساب شناور">🧮</button>
+          <button id="toggleRecBtn" class="px-2.5 py-1.5 rounded-xl bg-red-500 hover:bg-red-600 text-white text-xs font-bold shadow flex items-center gap-1" title="ضبط ویدئو/صدای تدریس">
+            <span id="recDot" class="w-2 h-2 rounded-full bg-white"></span>
+            <span class="hidden sm:inline" id="recLabel">ضبط</span>
+          </button>
+        </div>
+
+        <!-- TOP-LEFT Corner: Prominent «ورود به کانال» button -->
+        <a href="https://eitaa.com/joinchat/1547895660C491abe8b7e" target="_blank" rel="noopener noreferrer"
+           class="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-l from-amber-300 to-yellow-400 hover:from-amber-200 hover:to-yellow-300 text-slate-900 font-extrabold text-xs sm:text-sm shadow-md transition whitespace-nowrap">
+          <span>📢</span>
+          <span>ورود به کانال</span>
+        </a>
+      </div>
+
+      <!-- 3) Category Tabs Row -->
+      <div class="flex items-center gap-1 px-2 py-1.5 overflow-x-auto thin-scroll bg-black/15">
+        <button data-cat="shapes2d" class="cat-btn shrink-0 px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold transition">⬟ اشکال هندسی</button>
+        <button data-cat="shapes3d" class="cat-btn shrink-0 px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold transition">🧊 سه‌بعدی و گسترده</button>
+        <button data-cat="fractions" class="cat-btn shrink-0 px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold transition">◔ کسرها</button>
+        <button data-cat="arrows" class="cat-btn shrink-0 px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold transition">➜ فلش‌ها</button>
+        <button data-cat="numberlines" class="cat-btn shrink-0 px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold transition">↔ محورها</button>
+        <button data-cat="grade12" class="cat-btn shrink-0 px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold transition">🦋 پایه اول و دوم</button>
+        <button data-cat="tools" class="cat-btn shrink-0 px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold transition">📐 ابزار و فرمول</button>
+        <button data-cat="stickers" class="cat-btn shrink-0 px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold transition">✨ استیکر و گیف</button>
+        <button data-cat="focus" class="cat-btn shrink-0 px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold transition">🔦 تمرکز و زمان</button>
+        <button data-cat="backgrounds" class="cat-btn shrink-0 px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold transition">▦ پس‌زمینه</button>
+        <button data-cat="bookpdf" class="cat-btn shrink-0 px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold transition">📖 کتاب و PDF</button>
+        <button data-cat="embedhtml" class="cat-btn shrink-0 px-2.5 py-1 rounded-xl bg-amber-400/90 text-slate-900 hover:bg-amber-300 text-xs font-extrabold transition">🎮 قرار دادن فایل HTML</button>
+      </div>
+    </header>
+
+    <!-- HUGE CLEAN UNOBSTRUCTED WHITEBOARD CANVAS -->
+    <main id="boardStage">
+      <canvas id="bgCanvas" class="stage-layer"></canvas>
+      <div id="bookLayer" class="stage-layer">
+        <div id="bookInner" style="position:absolute; top:0; left:0; transform-origin:0 0;">
+          <canvas id="bookCanvas" style="display:block;"></canvas>
+        </div>
+      </div>
+      <canvas id="gridDetectCanvas" class="stage-layer"></canvas>
+      <canvas id="drawCanvas" class="stage-layer"></canvas>
+      <div id="objectsLayer" class="stage-layer"></div>
+      <canvas id="laserCanvas" class="stage-layer"></canvas>
+      <div id="pointerLayer" class="stage-layer">
+        <div id="livePointer" class="hidden absolute -translate-x-1/2 -translate-y-1/2 text-4xl drop-shadow-lg pointer-events-none"></div>
+      </div>
+
+      <!-- Curtains (Top & Bottom) -->
+      <div id="curtainTop" class="curtain-shade hidden" style="top:0; height:180px;">
+        <div class="w-24 h-2 rounded-full bg-white/60 absolute bottom-2 cursor-ns-resize"></div>
+        <span class="text-white/80 text-xs font-bold">پرده بالایی (بکشید)</span>
+      </div>
+      <div id="curtainBottom" class="curtain-shade hidden" style="bottom:0; height:180px;">
+        <div class="w-24 h-2 rounded-full bg-white/60 absolute top-2 cursor-ns-resize"></div>
+        <span class="text-white/80 text-xs font-bold">پرده پایینی (بکشید)</span>
+      </div>
+
+      <!-- Spotlight -->
+      <div id="spotlightCircle" class="spotlight-handle hidden" style="width:240px; height:240px; top:120px; left:calc(50% - 120px);">
+        <div id="spotlightResize" class="obj-handle handle-resize" title="تغییر اندازه نورافکن">⤢</div>
+      </div>
+
+      <!-- Floating Timer -->
+      <div id="floatingTimer" class="hidden fixed bottom-6 right-6 z-50 bg-slate-900/95 text-white rounded-2xl shadow-2xl p-3 w-56 border border-white/15">
+        <div class="flex items-center justify-between mb-2 cursor-move" id="timerDragHeader">
+          <span class="text-xs font-bold text-amber-300">⏱ زمان‌سنج کلاسی</span>
+          <button onclick="document.getElementById('floatingTimer').classList.add('hidden')" class="text-xs px-1.5 py-0.5 rounded bg-white/15 hover:bg-white/25">✕</button>
+        </div>
+        <div id="timerDisplay" class="text-3xl font-black text-center tracking-wider py-2 rounded-xl bg-black/40 text-emerald-300 mb-2">۰۱:۰۰</div>
+        <div class="flex items-center justify-center gap-1 mb-2">
+          <button onclick="setTimerSec(30)" class="px-2 py-0.5 rounded bg-white/15 hover:bg-white/25 text-[11px] font-bold">۳۰ث</button>
+          <button onclick="setTimerSec(60)" class="px-2 py-0.5 rounded bg-white/15 hover:bg-white/25 text-[11px] font-bold">۱د</button>
+          <button onclick="setTimerSec(120)" class="px-2 py-0.5 rounded bg-white/15 hover:bg-white/25 text-[11px] font-bold">۲د</button>
+          <button onclick="setTimerSec(300)" class="px-2 py-0.5 rounded bg-white/15 hover:bg-white/25 text-[11px] font-bold">۵د</button>
+        </div>
+        <div class="flex gap-1.5">
+          <button id="timerStartBtn" onclick="toggleTimer()" class="flex-1 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-xs font-bold">شروع</button>
+          <button onclick="resetTimer()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold">بازنشانی</button>
+        </div>
+      </div>
+
+      <!-- Floating Persian Calculator -->
+      <div id="floatingCalc" class="hidden fixed bottom-6 left-6 z-50 bg-slate-900/95 text-white rounded-2xl shadow-2xl p-3 w-64 border border-white/15">
+        <div class="flex items-center justify-between mb-2 cursor-move" id="calcDragHeader">
+          <span class="text-xs font-bold text-amber-300">🧮 ماشین‌حساب فارسی</span>
+          <button onclick="document.getElementById('floatingCalc').classList.add('hidden')" class="text-xs px-1.5 py-0.5 rounded bg-white/15 hover:bg-white/25">✕</button>
+        </div>
+        <div id="calcDisplay" class="w-full text-left font-bold text-2xl bg-black/50 text-white rounded-xl px-3 py-2 mb-2 overflow-hidden whitespace-nowrap" dir="ltr">۰</div>
+        <div class="grid grid-cols-4 gap-1.5 text-sm font-bold mb-2">
+          <button onclick="calcClear()" class="py-2 rounded-xl bg-rose-500 hover:bg-rose-600">C</button>
+          <button onclick="calcBack()" class="py-2 rounded-xl bg-white/15 hover:bg-white/25">⌫</button>
+          <button onclick="calcPress('/')" class="py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600">÷</button>
+          <button onclick="calcPress('*')" class="py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600">×</button>
+
+          <button onclick="calcPress('7')" class="py-2 rounded-xl bg-white/10 hover:bg-white/20">۷</button>
+          <button onclick="calcPress('8')" class="py-2 rounded-xl bg-white/10 hover:bg-white/20">۸</button>
+          <button onclick="calcPress('9')" class="py-2 rounded-xl bg-white/10 hover:bg-white/20">۹</button>
+          <button onclick="calcPress('-')" class="py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600">−</button>
+
+          <button onclick="calcPress('4')" class="py-2 rounded-xl bg-white/10 hover:bg-white/20">۴</button>
+          <button onclick="calcPress('5')" class="py-2 rounded-xl bg-white/10 hover:bg-white/20">۵</button>
+          <button onclick="calcPress('6')" class="py-2 rounded-xl bg-white/10 hover:bg-white/20">۶</button>
+          <button onclick="calcPress('+')" class="py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600">＋</button>
+
+          <button onclick="calcPress('1')" class="py-2 rounded-xl bg-white/10 hover:bg-white/20">۱</button>
+          <button onclick="calcPress('2')" class="py-2 rounded-xl bg-white/10 hover:bg-white/20">۲</button>
+          <button onclick="calcPress('3')" class="py-2 rounded-xl bg-white/10 hover:bg-white/20">۳</button>
+          <button onclick="calcEval()" class="row-span-2 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600">=</button>
+
+          <button onclick="calcPress('0')" class="col-span-2 py-2 rounded-xl bg-white/10 hover:bg-white/20">۰</button>
+          <button onclick="calcPress('.')" class="py-2 rounded-xl bg-white/10 hover:bg-white/20">.</button>
+        </div>
+        <button onclick="sendCalcToBoard()" class="w-full py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold text-xs">ارسال نتیجه روی تخته</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Hidden file inputs -->
+  <input type="file" id="bgFileInput" accept="image/*" class="hidden" />
+  <input type="file" id="stickerFileInput" accept="image/*,.gif" class="hidden" />
+  <input type="file" id="bookFileInput" accept="image/*,application/pdf" class="hidden" />
+  <input type="file" id="htmlGameFileInput" accept=".html,.htm" class="hidden" />
+
+  <!-- Toast -->
+  <div id="toastBox" class="bg-slate-900/90 text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-bold shadow-xl border border-white/15"></div>
+
+  <script>
+    // =========================================================================
+    // 1. PERSIAN NUMERAL HELPERS & SHARED STATE
+    // =========================================================================
+    const FA_DIGITS = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+    function toFa(val) {
+      return String(val).replace(/\d/g, d => FA_DIGITS[d]);
+    }
+    function toast(msg, ms = 2400) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => box.classList.remove('show'), ms);
+    }
+
+    // Check if opened as a shared fullscreen HTML game link (#play/...)
+    (function checkEmbeddedGameLaunch() {
+      const hash = window.location.hash || '';
+      if (hash.startsWith('#play/')) {
+        const key = hash.slice(6);
+        let htmlCode = null;
+        try {
+          htmlCode = localStorage.getItem('takhteh_game_' + key);
+          if (!htmlCode) {
+            // Also support direct base64 payload in hash
+            const decoded = decodeURIComponent(escape(atob(decodeURIComponent(key))));
+            if (decoded && decoded.includes('<')) htmlCode = decoded;
+          }
+        } catch (e) {}
+        if (htmlCode) {
+          document.getElementById('appShell').style.display = 'none';
+          const overlay = document.getElementById('gamePlayerOverlay');
+          const frame = document.getElementById('gamePlayerFrame');
+          overlay.style.display = 'block';
+          frame.srcdoc = htmlCode;
+          return;
+        }
+      }
+    })();
+
+    // Configure PDF.js worker
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    // Global State
+    const state = {
+      tool: 'select',
+      color: '#111827',
+      strokeWidth: 4,
+      bgType: 'white',
+      bgImage: null,
+      pages: [{ drawings: null, objectsHTML: '' }],
+      pageIdx: 0,
+      undoStack: [],
+      redoStack: [],
+      selectedObj: null,
+      // Book & PDF
+      pdfDoc: null,
+      pdfPage: 1,
+      pdfTotal: 1,
+      bookImg: null,
+      bookZoom: 1,
+      bookPanX: 0,
+      bookPanY: 0,
+      bookPanMode: false,
+      // Smart Grid Detection
+      gridActive: false,
+      gridRows: 8,
+      gridCols: 8,
+      gridCells: [],
+      gridRect: { x: 80, y: 80, w: 320, h: 320 },
+      gridAxisX: null,
+      // Recording
+      recorder: null,
+      recChunks: [],
+      recPaused: false
+    };
+
+    const boardStage = document.getElementById('boardStage');
+    const bgCanvas = document.getElementById('bgCanvas');
+    const bgCtx = bgCanvas.getContext('2d');
+    const drawCanvas = document.getElementById('drawCanvas');
+    const drawCtx = drawCanvas.getContext('2d');
+    const laserCanvas = document.getElementById('laserCanvas');
+    const laserCtx = laserCanvas.getContext('2d');
+    const gridDetectCanvas = document.getElementById('gridDetectCanvas');
+    const gridCtx = gridDetectCanvas.getContext('2d');
+    const bookCanvas = document.getElementById('bookCanvas');
+    const bookCtx = bookCanvas.getContext('2d');
+    const bookInner = document.getElementById('bookInner');
+    const objectsLayer = document.getElementById('objectsLayer');
+
+    function resizeCanvases() {
+      const w = boardStage.clientWidth;
+      const h = boardStage.clientHeight;
+      if (!w || !h) return;
+
+      // Save current drawing canvas
+      const prevDraw = drawCanvas.width > 0 ? drawCanvas.toDataURL() : null;
+
+      [bgCanvas, drawCanvas, laserCanvas, gridDetectCanvas].forEach(c => {
+        c.width = w;
+        c.height = h;
+      });
+      renderBackground();
+      if (state.gridActive) renderSmartGrid();
+
+      if (prevDraw) {
+        const img = new Image();
+        img.onload = () => drawCtx.drawImage(img, 0, 0);
+        img.src = prevDraw;
+      }
+    }
+    window.addEventListener('resize', resizeCanvases);
+    window.addEventListener('load', () => {
+      resizeCanvases();
+      saveUndoSnapshot();
+    });
+
+    // =========================================================================
+    // 2. BACKGROUNDS
+    // =========================================================================
+    function renderBackground() {
+      const w = bgCanvas.width, h = bgCanvas.height;
+      bgCtx.clearRect(0, 0, w, h);
+
+      if (state.bgType === 'image' && state.bgImage) {
+        const img = state.bgImage;
+        const scale = Math.min(w / img.width, h / img.height);
+        const iw = img.width * scale, ih = img.height * scale;
+        bgCtx.fillStyle = '#fff';
+        bgCtx.fillRect(0, 0, w, h);
+        bgCtx.drawImage(img, (w - iw) / 2, (h - ih) / 2, iw, ih);
+        return;
+      }
+
+      if (state.bgType === 'green') {
+        bgCtx.fillStyle = '#14532d';
+        bgCtx.fillRect(0, 0, w, h);
+        return;
+      }
+      if (state.bgType === 'navy') {
+        bgCtx.fillStyle = '#0f172a';
+        bgCtx.fillRect(0, 0, w, h);
+        return;
+      }
+      if (state.bgType === 'cream') {
+        bgCtx.fillStyle = '#fefce8';
+        bgCtx.fillRect(0, 0, w, h);
+      } else {
+        bgCtx.fillStyle = '#ffffff';
+        bgCtx.fillRect(0, 0, w, h);
+      }
+
+      bgCtx.strokeStyle = '#cbd5e1';
+      bgCtx.lineWidth = 1;
+
+      if (state.bgType === 'grid-sm' || state.bgType === 'grid-lg') {
+        const step = state.bgType === 'grid-sm' ? 24 : 44;
+        bgCtx.beginPath();
+        for (let x = 0; x <= w; x += step) { bgCtx.moveTo(x, 0); bgCtx.lineTo(x, h); }
+        for (let y = 0; y <= h; y += step) { bgCtx.moveTo(0, y); bgCtx.lineTo(w, y); }
+        bgCtx.stroke();
+      } else if (state.bgType === 'dots') {
+        bgCtx.fillStyle = '#94a3b8';
+        for (let x = 20; x < w; x += 28) {
+          for (let y = 20; y < h; y += 28) {
+            bgCtx.beginPath();
+            bgCtx.arc(x, y, 1.5, 0, Math.PI * 2);
+            bgCtx.fill();
+          }
+        }
+      } else if (state.bgType === 'isometric') {
+        bgCtx.strokeStyle = '#cbd5e1';
+        const step = 36;
+        bgCtx.beginPath();
+        for (let x = -h; x < w + h; x += step) {
+          bgCtx.moveTo(x, 0); bgCtx.lineTo(x + h * 0.577, h);
+          bgCtx.moveTo(x, 0); bgCtx.lineTo(x - h * 0.577, h);
+        }
+        bgCtx.stroke();
+      } else if (state.bgType === 'lined') {
+        bgCtx.strokeStyle = '#bae6fd';
+        bgCtx.beginPath();
+        for (let y = 40; y < h; y += 36) { bgCtx.moveTo(0, y); bgCtx.lineTo(w, y); }
+        bgCtx.stroke();
+      } else if (state.bgType === 'double-lined') {
+        bgCtx.strokeStyle = '#93c5fd';
+        for (let y = 40; y < h; y += 52) {
+          bgCtx.beginPath(); bgCtx.moveTo(0, y); bgCtx.lineTo(w, y); bgCtx.stroke();
+          bgCtx.beginPath(); bgCtx.moveTo(0, y + 18); bgCtx.lineTo(w, y + 18); bgCtx.stroke();
+        }
+      } else if (state.bgType === 'xy') {
+        const step = 32;
+        bgCtx.strokeStyle = '#e2e8f0';
+        bgCtx.beginPath();
+        for (let x = w / 2 % step; x < w; x += step) { bgCtx.moveTo(x, 0); bgCtx.lineTo(x, h); }
+        for (let y = h / 2 % step; y < h; y += step) { bgCtx.moveTo(0, y); bgCtx.lineTo(w, y); }
+        bgCtx.stroke();
+        // Axes
+        bgCtx.strokeStyle = '#334155';
+        bgCtx.lineWidth = 2;
+        bgCtx.beginPath();
+        bgCtx.moveTo(0, h / 2); bgCtx.lineTo(w, h / 2);
+        bgCtx.moveTo(w / 2, 0); bgCtx.lineTo(w / 2, h);
+        bgCtx.stroke();
+      }
+    }
+
+    // =========================================================================
+    // 3. UNDO / REDO / MULTI-PAGE
+    // =========================================================================
+    function saveUndoSnapshot() {
+      state.undoStack.push(drawCanvas.toDataURL());
+      if (state.undoStack.length > 35) state.undoStack.shift();
+      state.redoStack = [];
+    }
+    document.getElementById('undoBtn').onclick = () => {
+      if (state.undoStack.length <= 1) return;
+      state.redoStack.push(state.undoStack.pop());
+      const src = state.undoStack[state.undoStack.length - 1];
+      const img = new Image();
+      img.onload = () => { drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height); drawCtx.drawImage(img, 0, 0); };
+      img.src = src;
+    };
+    document.getElementById('redoBtn').onclick = () => {
+      if (!state.redoStack.length) return;
+      const src = state.redoStack.pop();
+      state.undoStack.push(src);
+      const img = new Image();
+      img.onload = () => { drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height); drawCtx.drawImage(img, 0, 0); };
+      img.src = src;
+    };
+    document.getElementById('clearBoardBtn').onclick = () => {
+      drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+      objectsLayer.innerHTML = '';
+      state.selectedObj = null;
+      saveUndoSnapshot();
+      toast('تخته پاک شد');
+    };
+
+    function syncCurrentPage() {
+      state.pages[state.pageIdx] = {
+        drawings: drawCanvas.toDataURL(),
+        objectsHTML: objectsLayer.innerHTML
+      };
+    }
+    function loadPage(idx) {
+      state.pageIdx = idx;
+      const p = state.pages[idx];
+      drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+      if (p.drawings) {
+        const img = new Image();
+        img.onload = () => drawCtx.drawImage(img, 0, 0);
+        img.src = p.drawings;
+      }
+      objectsLayer.innerHTML = p.objectsHTML || '';
+      // Re-bind drag events to restored objects
+      objectsLayer.querySelectorAll('.board-object').forEach(attachObjectInteractions);
+      document.getElementById('pageIndicator').textContent = `${toFa(idx + 1)} / ${toFa(state.pages.length)}`;
+    }
+    document.getElementById('addPageBtn').onclick = () => {
+      syncCurrentPage();
+      state.pages.push({ drawings: null, objectsHTML: '' });
+      loadPage(state.pages.length - 1);
+      toast('صفحه جدید اضافه شد');
+    };
+    document.getElementById('prevPageBtn').onclick = () => {
+      if (state.pageIdx === 0) return;
+      syncCurrentPage();
+      loadPage(state.pageIdx - 1);
+    };
+    document.getElementById('nextPageBtn').onclick = () => {
+      if (state.pageIdx >= state.pages.length - 1) return;
+      syncCurrentPage();
+      loadPage(state.pageIdx + 1);
+    };
+
+    // =========================================================================
+    // 4. TOOL SELECTION, COLOR, STROKE WIDTH
+    // =========================================================================
+    document.querySelectorAll('.tool-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.tool = btn.dataset.tool;
+        state.bookPanMode = false;
+        const livePtr = document.getElementById('livePointer');
+        if (state.tool === 'finger') {
+          livePtr.textContent = '👆';
+          livePtr.classList.remove('hidden');
+        } else if (state.tool === 'arrowptr') {
+          livePtr.textContent = '➤';
+          livePtr.classList.remove('hidden');
+        } else {
+          livePtr.classList.add('hidden');
+        }
+        drawCanvas.style.pointerEvents = (state.tool === 'select') ? 'none' : 'auto';
+      });
+    });
+
+    document.querySelectorAll('.color-swatch').forEach(sw => {
+      sw.addEventListener('click', () => {
+        state.color = sw.dataset.color;
+        document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('border-white'));
+        sw.classList.add('border-white');
+        document.getElementById('customColorPicker').value = state.color;
+      });
+    });
+    document.getElementById('customColorPicker').addEventListener('input', e => {
+      state.color = e.target.value;
+    });
+    document.getElementById('strokeWidthRange').addEventListener('input', e => {
+      state.strokeWidth = parseInt(e.target.value, 10);
+      document.getElementById('strokeWidthVal').textContent = toFa(state.strokeWidth);
+    });
+
+    // =========================================================================
+    // 5. DRAWING, SMART PEN, ERASER, LASER & SMART GRID DRAG
+    // =========================================================================
+    let isDrawing = false;
+    let drawStart = { x: 0, y: 0 };
+    let strokePoints = [];
+    let snapshotBeforeShape = null;
+    let laserTrail = [];
+
+    function getCanvasPos(e) {
+      const r = drawCanvas.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    }
+
+    drawCanvas.addEventListener('pointerdown', e => {
+      const p = getCanvasPos(e);
+
+      // Book pan mode
+      if (state.bookPanMode) {
+        isDrawing = true;
+        drawStart = { x: e.clientX - state.bookPanX, y: e.clientY - state.bookPanY };
+        return;
+      }
+
+      // Smart grid cell toggle/paint
+      if (state.gridActive && toggleGridCellAt(p.x, p.y)) {
+        isDrawing = true;
+        return;
+      }
+
+      if (state.tool === 'text') {
+        addTextObject(p.x, p.y);
+        return;
+      }
+
+      isDrawing = true;
+      drawStart = p;
+      strokePoints = [p];
+      drawCanvas.setPointerCapture(e.pointerId);
+
+      if (state.tool === 'line' || state.tool === 'dashed') {
+        snapshotBeforeShape = drawCtx.getImageData(0, 0, drawCanvas.width, drawCanvas.height);
+      } else if (state.tool === 'laser') {
+        laserTrail.push({ x: p.x, y: p.y, t: Date.now() });
+      } else if (state.tool === 'pen' || state.tool === 'smart' || state.tool === 'highlighter' || state.tool === 'eraser') {
+        drawCtx.beginPath();
+        drawCtx.moveTo(p.x, p.y);
+      }
+    });
+
+    drawCanvas.addEventListener('pointermove', e => {
+      const p = getCanvasPos(e);
+      if (state.tool === 'finger' || state.tool === 'arrowptr') {
+        const lp = document.getElementById('livePointer');
+        lp.style.left = p.x + 'px';
+        lp.style.top = p.y + 'px';
+      }
+      if (!isDrawing) return;
+
+      if (state.bookPanMode) {
+        state.bookPanX = e.clientX - drawStart.x;
+        state.bookPanY = e.clientY - drawStart.y;
+        updateBookTransform();
+        return;
+      }
+
+      if (state.gridActive && toggleGridCellAt(p.x, p.y, true)) return;
+
+      if (state.tool === 'laser') {
+        laserTrail.push({ x: p.x, y: p.y, t: Date.now() });
+        return;
+      }
+
+      if (state.tool === 'line' || state.tool === 'dashed') {
+        if (snapshotBeforeShape) drawCtx.putImageData(snapshotBeforeShape, 0, 0);
+        drawCtx.save();
+        drawCtx.strokeStyle = state.color;
+        drawCtx.lineWidth = state.strokeWidth;
+        drawCtx.lineCap = 'round';
+        if (state.tool === 'dashed') drawCtx.setLineDash([12, 8]);
+        drawCtx.beginPath();
+        drawCtx.moveTo(drawStart.x, drawStart.y);
+        drawCtx.lineTo(p.x, p.y);
+        drawCtx.stroke();
+        drawCtx.restore();
+        return;
+      }
+
+      strokePoints.push(p);
+      drawCtx.save();
+      if (state.tool === 'eraser') {
+        drawCtx.globalCompositeOperation = 'destination-out';
+        drawCtx.lineWidth = Math.max(18, state.strokeWidth * 4);
+      } else if (state.tool === 'highlighter') {
+        drawCtx.globalAlpha = 0.28;
+        drawCtx.strokeStyle = state.color;
+        drawCtx.lineWidth = Math.max(16, state.strokeWidth * 3.5);
+      } else {
+        drawCtx.strokeStyle = state.color;
+        drawCtx.lineWidth = state.strokeWidth;
+      }
+      drawCtx.lineCap = 'round';
+      drawCtx.lineJoin = 'round';
+      drawCtx.lineTo(p.x, p.y);
+      drawCtx.stroke();
+      drawCtx.restore();
+    });
+
+    drawCanvas.addEventListener('pointerup', () => {
+      if (!isDrawing) return;
+      isDrawing = false;
+      if (state.tool === 'smart' && strokePoints.length > 6) {
+        recognizeAndDrawSmartShape(strokePoints);
+      }
+      if (['pen', 'smart', 'highlighter', 'eraser', 'line', 'dashed'].includes(state.tool)) {
+        saveUndoSnapshot();
+      }
+      strokePoints = [];
+      snapshotBeforeShape = null;
+    });
+
+    // Smart Pen auto-shape recognition
+    function recognizeAndDrawSmartShape(pts) {
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      pts.forEach(p => {
+        if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
+        if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y;
+      });
+      const w = maxX - minX, h = maxY - minY;
+      const start = pts[0], end = pts[pts.length - 1];
+      const distEnd = Math.hypot(end.x - start.x, end.y - start.y);
+      const diag = Math.hypot(w, h) || 1;
+
+      // Restore before freehand stroke
+      const prev = state.undoStack[state.undoStack.length - 1];
+      const img = new Image();
+      img.onload = () => {
+        drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+        drawCtx.drawImage(img, 0, 0);
+        drawCtx.save();
+        drawCtx.strokeStyle = state.color;
+        drawCtx.lineWidth = state.strokeWidth;
+        drawCtx.lineJoin = 'round';
+        drawCtx.lineCap = 'round';
+        drawCtx.beginPath();
+        if (distEnd > diag * 0.65) {
+          // Straight line
+          drawCtx.moveTo(start.x, start.y);
+          drawCtx.lineTo(end.x, end.y);
+        } else {
+          // Circle/Ellipse vs Rectangle/Square vs Triangle
+          const cx = minX + w / 2, cy = minY + h / 2;
+          const ratio = Math.min(w, h) / Math.max(w, h);
+          let sumDist = 0;
+          pts.forEach(p => {
+            const nx = (p.x - cx) / (w / 2 || 1);
+            const ny = (p.y - cy) / (h / 2 || 1);
+            sumDist += Math.abs(Math.hypot(nx, ny) - 1);
+          });
+          const avgErr = sumDist / pts.length;
+          if (avgErr < 0.22) {
+            drawCtx.ellipse(cx, cy, w / 2, h / 2, 0, 0, Math.PI * 2);
+          } else if (ratio > 0.72 && pts.length < 45) {
+            drawCtx.rect(minX, minY, Math.max(w, h), Math.max(w, h));
+          } else if (avgErr > 0.32) {
+            drawCtx.moveTo(cx, minY);
+            drawCtx.lineTo(maxX, maxY);
+            drawCtx.lineTo(minX, maxY);
+            drawCtx.closePath();
+          } else {
+            drawCtx.rect(minX, minY, w, h);
+          }
+        }
+        drawCtx.stroke();
+        drawCtx.restore();
+        saveUndoSnapshot();
+      };
+      img.src = prev;
+    }
+
+    // Laser trail animation loop
+    (function animateLaser() {
+      laserCtx.clearRect(0, 0, laserCanvas.width, laserCanvas.height);
+      const now = Date.now();
+      laserTrail = laserTrail.filter(p => now - p.t < 700);
+      if (laserTrail.length > 1) {
+        for (let i = 1; i < laserTrail.length; i++) {
+          const a = laserTrail[i - 1], b = laserTrail[i];
+          const alpha = 1 - (now - b.t) / 700;
+          laserCtx.save();
+          laserCtx.strokeStyle = `rgba(239, 68, 68, ${alpha})`;
+          laserCtx.lineWidth = 6 * alpha + 2;
+          laserCtx.lineCap = 'round';
+          laserCtx.shadowColor = '#ef4444';
+          laserCtx.shadowBlur = 12;
+          laserCtx.beginPath();
+          laserCtx.moveTo(a.x, a.y);
+          laserCtx.lineTo(b.x, b.y);
+          laserCtx.stroke();
+          laserCtx.restore();
+        }
+      }
+      requestAnimationFrame(animateLaser);
+    })();
+
+    // Deselect on empty stage click
+    boardStage.addEventListener('pointerdown', e => {
+      if (e.target === boardStage || e.target === drawCanvas) {
+        selectObject(null);
+      }
+    });
+
+    // =========================================================================
+    // 6. INTERACTIVE OBJECT ENGINE (DRAG, RESIZE, ROTATE, SYMMETRY, DELETE)
+    // =========================================================================
+    function createBoardObject({ html, x, y, w = 160, h = 140, type = 'generic', meta = {} }) {
+      const el = document.createElement('div');
+      el.className = 'board-object';
+      el.dataset.type = type;
+      el.dataset.rot = '0';
+      el.dataset.sym = '0';
+      el.dataset.meta = JSON.stringify(meta);
+      el.style.left = (x ?? (boardStage.clientWidth / 2 - w / 2)) + 'px';
+      el.style.top = (y ?? (boardStage.clientHeight / 2 - h / 2)) + 'px';
+      el.style.width = w + 'px';
+      el.style.height = h + 'px';
+
+      el.innerHTML = `
+        <div class="obj-content w-full h-full flex items-center justify-center relative">${html}</div>
+        <div class="obj-sym-line hidden absolute inset-0 pointer-events-none">
+          <div class="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 border-l-2 border-dashed border-rose-500"></div>
+        </div>
+        <div class="obj-handle handle-delete hidden" title="حذف">✕</div>
+        <div class="obj-handle handle-sym hidden" title="خط تقارن">⏐</div>
+        <div class="obj-handle handle-rotate hidden" title="چرخش">↻</div>
+        <div class="obj-handle handle-resize hidden" title="تغییر اندازه">⤢</div>
+      `;
+
+      objectsLayer.appendChild(el);
+      attachObjectInteractions(el);
+      selectObject(el);
+      // Switch to select mode so teacher can immediately move it
+      document.querySelector('[data-tool="select"]').click();
+      return el;
+    }
+
+    function selectObject(el) {
+      if (state.selectedObj && state.selectedObj !== el) {
+        state.selectedObj.classList.remove('selected');
+        state.selectedObj.querySelectorAll('.obj-handle').forEach(h => h.classList.add('hidden'));
+      }
+      state.selectedObj = el;
+      if (el) {
+        el.classList.add('selected');
+        el.querySelectorAll('.obj-handle').forEach(h => h.classList.remove('hidden'));
+      }
+    }
+
+    function attachObjectInteractions(el) {
+      const del = el.querySelector('.handle-delete');
+      const sym = el.querySelector('.handle-sym');
+      const rot = el.querySelector('.handle-rotate');
+      const res = el.querySelector('.handle-resize');
+
+      del.onclick = e => { e.stopPropagation(); el.remove(); if (state.selectedObj === el) state.selectedObj = null; };
+      sym.onclick = e => {
+        e.stopPropagation();
+        const line = el.querySelector('.obj-sym-line');
+        line.classList.toggle('hidden');
+      };
+
+      // Drag move
+      el.addEventListener('pointerdown', e => {
+        if (e.target.classList.contains('obj-handle') || e.target.closest('button, input, select')) return;
+        e.stopPropagation();
+        selectObject(el);
+        const startX = e.clientX - el.offsetLeft;
+        const startY = e.clientY - el.offsetTop;
+        el.setPointerCapture(e.pointerId);
+        const onMove = ev => {
+          el.style.left = (ev.clientX - startX) + 'px';
+          el.style.top = (ev.clientY - startY) + 'px';
+        };
+        const onUp = () => {
+          el.removeEventListener('pointermove', onMove);
+          el.removeEventListener('pointerup', onUp);
+        };
+        el.addEventListener('pointermove', onMove);
+        el.addEventListener('pointerup', onUp);
+      });
+
+      // Resize (smoothly updates number lines & fractions too!)
+      res.addEventListener('pointerdown', e => {
+        e.stopPropagation();
+        res.setPointerCapture(e.pointerId);
+        const startX = e.clientX, startY = e.clientY;
+        const startW = el.offsetWidth, startH = el.offsetHeight;
+        const startLeft = el.offsetLeft;
+        const onMove = ev => {
+          const dx = startX - ev.clientX; // RTL bottom-left handle
+          const dy = ev.clientY - startY;
+          const newW = Math.max(70, startW + dx);
+          const newH = Math.max(50, startH + dy);
+          el.style.width = newW + 'px';
+          el.style.height = newH + 'px';
+          el.style.left = (startLeft - (newW - startW)) + 'px';
+
+          // Dynamic Number Line tick count adjustment
+          if (el.dataset.type === 'numberline') {
+            const meta = JSON.parse(el.dataset.meta || '{}');
+            const range = Math.max(4, Math.min(30, Math.round(newW / 42)));
+            meta.max = meta.min + range;
+            el.dataset.meta = JSON.stringify(meta);
+            el.querySelector('.obj-content').innerHTML = renderNumberLineSVG(meta);
+          }
+        };
+        const onUp = () => {
+          res.removeEventListener('pointermove', onMove);
+          res.removeEventListener('pointerup', onUp);
+        };
+        res.addEventListener('pointermove', onMove);
+        res.addEventListener('pointerup', onUp);
+      });
+
+      // Rotate
+      rot.addEventListener('pointerdown', e => {
+        e.stopPropagation();
+        rot.setPointerCapture(e.pointerId);
+        const rect = el.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const onMove = ev => {
+          const deg = Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180 / Math.PI + 90;
+          el.dataset.rot = deg;
+          el.style.transform = `rotate(${deg}deg)`;
+        };
+        const onUp = () => {
+          rot.removeEventListener('pointermove', onMove);
+          rot.removeEventListener('pointerup', onUp);
+        };
+        rot.addEventListener('pointermove', onMove);
+        rot.addEventListener('pointerup', onUp);
+      });
+    }
+
+    function addTextObject(x, y, presetText = 'متن جدید') {
+      const el = createBoardObject({
+        html: `<div contenteditable="true" class="w-full h-full flex items-center justify-center text-2xl font-extrabold outline-none px-2 text-center" style="color:${state.color}">${presetText}</div>`,
+        x, y, w: 200, h: 64, type: 'text'
+      });
+      const div = el.querySelector('[contenteditable]');
+      setTimeout(() => div.focus(), 50);
+    }
+
+    // =========================================================================
+    // 7. SVG GENERATORS (2D, 3D, NETS, FRACTIONS, ARROWS, NUMBER LINES)
+    // =========================================================================
+    function shape2DSVG(kind, color = '#2563eb') {
+      const s = `stroke="${color}" stroke-width="3.5" fill="${color}18" stroke-linejoin="round"`;
+      const shapes = {
+        square: `<rect x="18" y="18" width="64" height="64" ${s}/>`,
+        rect: `<rect x="8" y="24" width="84" height="52" ${s}/>`,
+        triangle: `<polygon points="50,12 88,84 12,84" ${s}/>`,
+        rightTri: `<polygon points="16,14 16,84 86,84" ${s}/>`,
+        isoTri: `<polygon points="50,10 80,88 20,88" ${s}/>`,
+        circle: `<circle cx="50" cy="50" r="38" ${s}/>`,
+        ellipse: `<ellipse cx="50" cy="50" rx="44" ry="28" ${s}/>`,
+        diamond: `<polygon points="50,8 88,50 50,92 12,50" ${s}/>`,
+        parallelogram: `<polygon points="26,22 92,22 74,78 8,78" ${s}/>`,
+        trapezoid: `<polygon points="28,22 72,22 90,78 10,78" ${s}/>`,
+        pentagon: `<polygon points="50,8 92,38 76,88 24,88 8,38" ${s}/>`,
+        hexagon: `<polygon points="28,12 72,12 94,50 72,88 28,88 6,50" ${s}/>`,
+        octagon: `<polygon points="32,8 68,8 92,32 92,68 68,92 32,92 8,68 8,32" ${s}/>`,
+        star: `<polygon points="50,6 62,36 94,38 69,58 77,90 50,72 23,90 31,58 6,38 38,36" ${s}/>`
+      };
+      return `<svg viewBox="0 0 100 100" class="w-full h-full">${shapes[kind] || shapes.square}</svg>`;
+    }
+
+    function shape3DSVG(kind, color = '#7c3aed') {
+      const s = `stroke="${color}" stroke-width="2.6" fill="${color}1a" stroke-linejoin="round"`;
+      const d = `stroke="${color}" stroke-width="2" stroke-dasharray="4 4" fill="none"`;
+      const map = {
+        cube: `<rect x="20" y="32" width="44" height="44" ${s}/><polygon points="20,32 38,16 82,16 64,32" ${s}/><polygon points="64,32 82,16 82,60 64,76" ${s}/><line x1="38" y1="16" x2="38" y2="60" ${d}/><line x1="20" y1="76" x2="38" y2="60" ${d}/><line x1="38" y1="60" x2="82" y2="60" ${d}/>`,
+        cuboid: `<rect x="10" y="36" width="58" height="40" ${s}/><polygon points="10,36 28,20 86,20 68,36" ${s}/><polygon points="68,36 86,20 86,60 68,76" ${s}/>`,
+        sphere: `<circle cx="50" cy="50" r="36" ${s}/><ellipse cx="50" cy="50" rx="36" ry="11" ${d}/><ellipse cx="50" cy="50" rx="14" ry="36" ${d}/>`,
+        cylinder: `<ellipse cx="50" cy="24" rx="30" ry="10" ${s}/><path d="M20,24 v50 a30,10 0 0,0 60,0 v-50" ${s}/><ellipse cx="50" cy="74" rx="30" ry="10" ${d}/>`,
+        cone: `<polygon points="50,12 20,76 80,76" ${s}/><ellipse cx="50" cy="76" rx="30" ry="9" ${s}/>`,
+        pyramid: `<polygon points="50,12 18,74 52,86 82,70" ${s}/><line x1="50" y1="12" x2="52" y2="86" stroke="${color}" stroke-width="2.4"/><line x1="18" y1="74" x2="82" y2="70" ${d}/>`,
+        prism: `<polygon points="20,74 50,36 80,74" ${s}/><polygon points="20,74 36,54 36,20 50,36" fill="none"/><polygon points="20,74 80,74 86,58 26,58" ${d}/><line x1="50" y1="36" x2="56" y2="20" ${s}/><line x1="56" y1="20" x2="86" y2="58" ${s}/><line x1="56" y1="20" x2="26" y2="58" ${s}/>`,
+        netCube: `<rect x="40" y="10" width="20" height="20" ${s}/><rect x="20" y="30" width="20" height="20" ${s}/><rect x="40" y="30" width="20" height="20" ${s}/><rect x="60" y="30" width="20" height="20" ${s}/><rect x="40" y="50" width="20" height="20" ${s}/><rect x="40" y="70" width="20" height="20" ${s}/>`,
+        netPyramid: `<rect x="38" y="38" width="24" height="24" ${s}/><polygon points="38,38 50,10 62,38" ${s}/><polygon points="62,38 90,50 62,62" ${s}/><polygon points="62,62 50,90 38,62" ${s}/><polygon points="38,62 10,50 38,38" ${s}/>`,
+        netCylinder: `<rect x="16" y="34" width="68" height="32" ${s}/><circle cx="50" cy="20" r="14" ${s}/><circle cx="50" cy="80" r="14" ${s}/>`
+      };
+      return `<svg viewBox="0 0 100 100" class="w-full h-full">${map[kind] || map.cube}</svg>`;
+    }
+
+    function renderFractionSVG(type, num, den, color = '#2563eb') {
+      if (type === 'bar') {
+        let cells = '';
+        const cw = 200 / den;
+        for (let i = 0; i < den; i++) {
+          cells += `<rect x="${i * cw}" y="10" width="${cw}" height="48" fill="${i < num ? color : '#ffffff'}" stroke="#1e293b" stroke-width="2.5"/>`;
+        }
+        return `<svg viewBox="0 0 200 72" class="w-full h-full">${cells}</svg>`;
+      }
+      // Circular pie fraction
+      let slices = '';
+      const r = 44, cx = 50, cy = 50;
+      for (let i = 0; i < den; i++) {
+        const a1 = (i / den) * 2 * Math.PI - Math.PI / 2;
+        const a2 = ((i + 1) / den) * 2 * Math.PI - Math.PI / 2;
+        const x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
+        const x2 = cx + r * Math.cos(a2), y2 = cy + r * Math.sin(a2);
+        const large = (a2 - a1) > Math.PI ? 1 : 0;
+        const path = `M${cx},${cy} L${x1},${y1} A${r},${r} 0 ${large},1 ${x2},${y2} Z`;
+        slices += `<path d="${path}" fill="${i < num ? color : '#ffffff'}" stroke="#1e293b" stroke-width="2"/>`;
+      }
+      return `<svg viewBox="0 0 100 100" class="w-full h-full">${slices}</svg>`;
+    }
+
+    function renderNumberLineSVG(meta) {
+      const { min = 0, max = 10, empty = false, arc = false } = meta;
+      const count = Math.max(2, max - min);
+      const x1 = 20, x2 = 380, step = (x2 - x1) / count;
+      let ticks = '';
+      for (let i = 0; i <= count; i++) {
+        const x = x1 + i * step;
+        ticks += `<line x1="${x}" y1="44" x2="${x}" y2="62" stroke="#1e293b" stroke-width="2.5"/>`;
+        if (!empty) {
+          ticks += `<text x="${x}" y="82" text-anchor="middle" font-size="15" font-weight="bold" fill="#0f172a">${toFa(min + i)}</text>`;
+        }
+      }
+      let arcSVG = '';
+      if (arc && count >= 5) {
+        const sx = x1 + 2 * step, ex = x1 + 5 * step;
+        arcSVG = `<path d="M${sx},44 Q${(sx + ex) / 2},4 ${ex},44" fill="none" stroke="#ef4444" stroke-width="3"/><text x="${(sx + ex) / 2}" y="20" text-anchor="middle" font-size="14" font-weight="bold" fill="#ef4444">+۳</text>`;
+      }
+      return `<svg viewBox="0 0 400 95" class="w-full h-full">
+        <line x1="8" y1="53" x2="392" y2="53" stroke="#1e293b" stroke-width="3.5"/>
+        <polygon points="396,53 386,47 386,59" fill="#1e293b"/>
+        <polygon points="4,53 14,47 14,59" fill="#1e293b"/>
+        ${ticks}${arcSVG}
+      </svg>`;
+    }
+
+    function arrowSVG(kind, color = '#dc2626') {
+      const m = {
+        right: `<line x1="10" y1="50" x2="84" y2="50" stroke="${color}" stroke-width="7" stroke-linecap="round"/><polygon points="94,50 74,36 74,64" fill="${color}"/>`,
+        left: `<line x1="90" y1="50" x2="16" y2="50" stroke="${color}" stroke-width="7" stroke-linecap="round"/><polygon points="6,50 26,36 26,64" fill="${color}"/>`,
+        up: `<line x1="50" y1="90" x2="50" y2="16" stroke="${color}" stroke-width="7" stroke-linecap="round"/><polygon points="50,6 36,26 64,26" fill="${color}"/>`,
+        down: `<line x1="50" y1="10" x2="50" y2="84" stroke="${color}" stroke-width="7" stroke-linecap="round"/><polygon points="50,94 36,74 64,74" fill="${color}"/>`,
+        both: `<line x1="18" y1="50" x2="82" y2="50" stroke="${color}" stroke-width="7"/><polygon points="94,50 76,36 76,64" fill="${color}"/><polygon points="6,50 24,36 24,64" fill="${color}"/>`,
+        curved: `<path d="M12,75 Q45,10 82,42" fill="none" stroke="${color}" stroke-width="6" stroke-linecap="round"/><polygon points="90,48 70,46 80,30" fill="${color}"/>`,
+        dashed: `<line x1="10" y1="50" x2="80" y2="50" stroke="${color}" stroke-width="6" stroke-dasharray="10 7"/><polygon points="92,50 74,38 74,62" fill="${color}"/>`,
+        solid: `<polygon points="8,36 62,36 62,18 94,50 62,82 62,64 8,64" fill="${color}"/>`,
+        elbow: `<path d="M14,22 v42 h66" fill="none" stroke="${color}" stroke-width="6" stroke-linejoin="round"/><polygon points="92,64 74,52 74,76" fill="${color}"/>`,
+        mouse: `<polygon points="24,10 24,84 44,64 60,92 70,86 54,58 80,58" fill="${color}" stroke="#111" stroke-width="3"/>`
+      };
+      return `<svg viewBox="0 0 100 100" class="w-full h-full">${m[kind] || m.right}</svg>`;
+    }
+
+    // =========================================================================
+    // 8. CATEGORY DRAWER (Opens ABOVE category row, NEVER covers whiteboard)
+    // =========================================================================
+    const drawer = document.getElementById('categoryDrawer');
+    const drawerTitle = document.getElementById('drawerTitle');
+    const drawerContent = document.getElementById('drawerContent');
+    let activeCat = null;
+
+    function closeDrawer() {
+      drawer.classList.add('hidden');
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      activeCat = null;
+    }
+
+    function openDrawer(cat, title, html) {
+      if (activeCat === cat) { closeDrawer(); return; }
+      activeCat = cat;
+      drawerTitle.textContent = title;
+      drawerContent.innerHTML = html;
+      drawer.classList.remove('hidden');
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.toggle('active', b.dataset.cat === cat));
+    }
+
+    function pill(label, onClickJS, extraCls = '') {
+      return `<button onclick="${onClickJS}" class="shrink-0 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/25 text-white text-xs font-bold border border-white/15 transition ${extraCls}">${label}</button>`;
+    }
+
+    document.querySelectorAll('.cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const c = btn.dataset.cat;
+        if (c === 'shapes2d') {
+          const items = [
+            ['square','مربع'],['rect','مستطیل'],['triangle','مثلث'],['rightTri','قائم‌الزاویه'],
+            ['isoTri','متساوی‌الساقین'],['circle','دایره'],['ellipse','بیضی'],['diamond','لوزی'],
+            ['parallelogram','متوازی‌الاضلاع'],['trapezoid','ذوزنقه'],['pentagon','پنج‌ضلعی'],
+            ['hexagon','شش‌ضلعی'],['octagon','هشت‌ضلعی'],['star','ستاره']
+          ];
+          openDrawer(c, 'اشکال هندسی دوبعدی (۱۴ شکل)', items.map(([k,n]) => pill(n, `addShape2D('${k}')`)).join(''));
+        } else if (c === 'shapes3d') {
+          const items = [
+            ['cube','مکعب'],['cuboid','مکعب‌مستطیل'],['sphere','کره'],['cylinder','استوانه'],
+            ['cone','مخروط'],['pyramid','هرم'],['prism','منشور'],
+            ['netCube','گسترده مکعب'],['netPyramid','گسترده هرم'],['netCylinder','گسترده استوانه']
+          ];
+          openDrawer(c, 'اشکال سه‌بعدی و گسترده', items.map(([k,n]) => pill(n, `addShape3D('${k}')`)).join(''));
+        } else if (c === 'fractions') {
+          openDrawer(c, 'کسرها (دایره‌ای و نواری با خط تقارن)', `
+            <div class="flex items-center gap-2 bg-white/10 px-3 py-1 rounded-xl shrink-0">
+              <label class="text-xs">صورت:</label>
+              <input id="fracNum" type="number" min="0" max="12" value="1" class="w-12 px-1 py-0.5 rounded bg-white text-slate-900 font-bold text-center text-xs">
+              <label class="text-xs">مخرج:</label>
+              <input id="fracDen" type="number" min="1" max="12" value="4" class="w-12 px-1 py-0.5 rounded bg-white text-slate-900 font-bold text-center text-xs">
+            </div>
+            ${pill('◔ کسر دایره‌ای', `addFraction('circle')`, 'bg-indigo-600/80')}
+            ${pill('▬ کسر نواری', `addFraction('bar')`, 'bg-emerald-600/80')}
+          `);
+        } else if (c === 'arrows') {
+          const items = [
+            ['right','راست ➜'],['left','چپ ⬅'],['up','بالا ⬆'],['down','پایین ⬇'],
+            ['both','دوطرفه ↔'],['curved','خمیده ⤴'],['dashed','نقطه‌چین ⇢'],
+            ['solid','توپر ➡'],['elbow','زاویه‌دار ↳'],['mouse','فلش موس ➤']
+          ];
+          openDrawer(c, 'انواع فلش‌ها', items.map(([k,n]) => pill(n, `addArrow('${k}')`)).join(''));
+        } else if (c === 'numberlines') {
+          openDrawer(c, 'محورهای اعداد (با کشیدن دستگیره عدد اضافه/کم می‌شود)', `
+            ${pill('۰ تا ۱۰', `addNumberLine({min:0,max:10})`)}
+            ${pill('۰ تا ۲۰', `addNumberLine({min:0,max:20})`)}
+            ${pill('-۵ تا +۵', `addNumberLine({min:-5,max:5})`)}
+            ${pill('-۱۰ تا +۱۰', `addNumberLine({min:-10,max:10})`)}
+            ${pill('محور خالی', `addNumberLine({min:0,max:10,empty:true})`)}
+            ${pill('محور با کمان جمع', `addNumberLine({min:0,max:10,arc:true})`)}
+            ${pill('دستگاه مختصات X-Y', `addXYPlane()`)}
+          `);
+        } else if (c === 'grade12') {
+          openDrawer(c, 'ابزارهای پایه اول و دوم', `
+            ${['🦋','🍎','✏️','🌸','🎈','🐞','❤️'].map(e => pill(e, `addEmoji('${e}')`)).join('')}
+            ${[1,2,3,4,5].map(n => pill(`چوب‌خط ${toFa(n)}`, `addTally(${n})`)).join('')}
+            ${pill('مکعب یکی', `addBase10(1)`)}
+            ${pill('دسته ده‌تایی', `addBase10(10)`)}
+            ${pill('صفحه صدتایی', `addBase10(100)`)}
+            ${pill('میله کویزنر (۱ تا ۱۰)', `addCuisenaireRod()`)}
+            ${pill('جدول ۱۰تایی تعاملی', `addTenFrame()`)}
+          `);
+        } else if (c === 'tools') {
+          openDrawer(c, 'ابزارهای کمک‌آموزشی و فرمول‌ساز', `
+            ${pill('📏 خط‌کش ۱۵ سانتی‌متری', `addRuler()`)}
+            ${pill('📐 نقاله ۱۸۰ درجه', `addProtractor()`)}
+            ${pill('🔢 جدول ارزش مکانی', `addPlaceValue()`)}
+            ${pill('🕐 ساعت آموزشی عقربه‌ای', `addAnalogClock()`)}
+            <div class="flex items-center gap-1 bg-white/10 px-2 py-1 rounded-xl shrink-0">
+              <input id="formulaInput" type="text" placeholder="فرمول را بنویسید..." class="w-36 px-2 py-0.5 rounded bg-white text-slate-900 text-xs font-bold" dir="ltr">
+              ${['+','−','×','÷','=','≠','<','>','≤','≥','√','π','²','³'].map(s => `<button onclick="document.getElementById('formulaInput').value+='${s}'" class="px-1.5 py-0.5 rounded bg-white/20 hover:bg-white/35 text-xs font-bold">${s}</button>`).join('')}
+              <button onclick="insertFormula()" class="px-2 py-0.5 rounded bg-amber-400 text-slate-900 text-xs font-extrabold">درج</button>
+            </div>
+          `);
+        } else if (c === 'stickers') {
+          openDrawer(c, 'استیکرها و گیف‌های متحرک', `
+            ${pill('👆 انگشت اشاره', `addAnimatedSticker('👆','anim-bounce')`)}
+            ${pill('👋 دست تکان‌خور', `addAnimatedSticker('👋','anim-wave')`)}
+            ${pill('⬅️ فلش جهنده', `addAnimatedSticker('⬅️','anim-slide')`)}
+            ${pill('🎯 دایره تمرکز', `addAnimatedSticker('🎯','anim-pulse')`)}
+            ${pill('⭐ ستاره تشویق', `addAnimatedSticker('⭐','anim-twinkle')`)}
+            ${pill('✅ تیک تشویق', `addAnimatedSticker('✅','anim-bounce')`)}
+            ${pill('💡 لامپ ایده', `addAnimatedSticker('💡','anim-glow')`)}
+            ${pill('🏆 نشان آفرین', `addAnimatedSticker('🏆','anim-twinkle')`)}
+            ${pill('📤 آپلود گیف/تصویر', `document.getElementById('stickerFileInput').click()`, 'bg-emerald-600/80')}
+          `);
+        } else if (c === 'focus') {
+          openDrawer(c, 'ابزارهای تمرکز و کلاس', `
+            ${pill('🔦 نورافکن تمرکز', `toggleSpotlight()`)}
+            ${pill('⬆ پرده بالا', `toggleCurtain('curtainTop')`)}
+            ${pill('⬇ پرده پایین', `toggleCurtain('curtainBottom')`)}
+            ${pill('⏱ زمان‌سنج کلاسی', `document.getElementById('floatingTimer').classList.toggle('hidden')`)}
+          `);
+        } else if (c === 'backgrounds') {
+          const bgs = [
+            ['white','سفید ساده'],['grid-sm','شطرنجی ریز'],['grid-lg','شطرنجی درشت'],
+            ['dots','نقطه‌چین'],['isometric','شبکه ایزومتریک'],['lined','خط‌دار'],
+            ['double-lined','دوخطی مشق'],['xy','مختصات X-Y'],['green','تخته سبز'],
+            ['navy','تخته سرمه‌ای'],['cream','کاغذ کرم']
+          ];
+          openDrawer(c, 'پس‌زمینه تخته', bgs.map(([k,n]) => pill(n, `setBackground('${k}')`)).join('') + pill('🖼 تصویر از گالری', `document.getElementById('bgFileInput').click()`, 'bg-emerald-600/80'));
+        } else if (c === 'bookpdf') {
+          openDrawer(c, 'کتاب، PDF و تشخیص هوشمند جدول و تقارن', `
+            ${pill('📂 انتخاب کتاب/PDF', `document.getElementById('bookFileInput').click()`, 'bg-indigo-600/80')}
+            ${pill('◀ صفحه قبل', `changePdfPage(-1)`)}
+            <span id="pdfPageBadge" class="text-xs font-bold px-2">${toFa(state.pdfPage)} / ${toFa(state.pdfTotal)}</span>
+            ${pill('صفحه بعد ▶', `changePdfPage(1)`)}
+            ${pill('🔍＋', `zoomBook(0.15)`)}
+            ${pill('🔍－', `zoomBook(-0.15)`)}
+            ${pill('✋ جابجایی کتاب', `toggleBookPan()`)}
+            ${pill('🧠 تشخیص جدول و تقارن', `toggleSmartGrid()`, 'bg-amber-400 !text-slate-900')}
+            ${pill('🪞 تکمیل خودکار قرینه', `autoMirrorGrid()`, 'bg-emerald-600/80')}
+            ${pill('✕ حذف کتاب', `clearBook()`)}
+          `);
+        } else if (c === 'embedhtml') {
+          openDrawer(c, 'قرار دادن فایل بازی HTML (لینک مستقیم و تمام‌صفحه برای دانش‌آموزان)', `
+            ${pill('📁 انتخاب فایل بازی', `document.getElementById('htmlGameFileInput').click()`, 'bg-amber-400 !text-slate-900')}
+            <span id="shareLinkInfo" class="text-xs text-slate-300 px-2">یک فایل بازی انتخاب کنید تا لینک تمام‌صفحه و بدون نام پسوند ساخته شود.</span>
+            <button id="copyShareLinkBtn" onclick="copyShareGameLink()" class="hidden shrink-0 px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold">📋 کپی لینک</button>
+          `);
+        }
+      });
+    });
+
+    // =========================================================================
+    // 9. ACTION HANDLERS FOR ALL TOOLS
+    // =========================================================================
+    function addShape2D(kind) { createBoardObject({ html: shape2DSVG(kind, state.color), w: 150, h: 150, type: 'shape2d' }); }
+    function addShape3D(kind) { createBoardObject({ html: shape3DSVG(kind, state.color), w: 160, h: 160, type: 'shape3d' }); }
+    function addFraction(type) {
+      const num = Math.max(0, parseInt(document.getElementById('fracNum').value || '1', 10));
+      const den = Math.max(1, parseInt(document.getElementById('fracDen').value || '4', 10));
+      createBoardObject({
+        html: renderFractionSVG(type, Math.min(num, den), den, state.color),
+        w: type === 'bar' ? 240 : 160,
+        h: type === 'bar' ? 88 : 160,
+        type: 'fraction',
+        meta: { type, num, den }
+      });
+    }
+    function addArrow(kind) { createBoardObject({ html: arrowSVG(kind, state.color), w: 150, h: 100, type: 'arrow' }); }
+    function addNumberLine(meta) { createBoardObject({ html: renderNumberLineSVG(meta), w: 420, h: 105, type: 'numberline', meta }); }
+    function addXYPlane() {
+      const svg = `<svg viewBox="0 0 220 220" class="w-full h-full bg-white/90 rounded-lg border border-slate-300">
+        <defs><pattern id="xyg" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e2e8f0" stroke-width="1"/></pattern></defs>
+        <rect width="220" height="220" fill="url(#xyg)"/>
+        <line x1="0" y1="110" x2="220" y2="110" stroke="#0f172a" stroke-width="2.5"/>
+        <line x1="110" y1="0" x2="110" y2="220" stroke="#0f172a" stroke-width="2.5"/>
+        <text x="208" y="102" font-size="12" font-weight="bold">X</text>
+        <text x="116" y="14" font-size="12" font-weight="bold">Y</text>
+      </svg>`;
+      createBoardObject({ html: svg, w: 260, h: 260, type: 'xy' });
+    }
+    function addEmoji(e) { createBoardObject({ html: `<div class="text-6xl leading-none">${e}</div>`, w: 80, h: 80, type: 'emoji' }); }
+    function addTally(n) {
+      let lines = '';
+      for (let i = 0; i < Math.min(n, 4); i++) lines += `<line x1="${20 + i * 16}" y1="16" x2="${20 + i * 16}" y2="76" stroke="${state.color}" stroke-width="6" stroke-linecap="round"/>`;
+      if (n >= 5) lines += `<line x1="10" y1="68" x2="80" y2="24" stroke="#ef4444" stroke-width="6" stroke-linecap="round"/>`;
+      createBoardObject({ html: `<svg viewBox="0 0 96 90" class="w-full h-full">${lines}</svg>`, w: 96, h: 90, type: 'tally' });
+    }
+    function addBase10(val) {
+      if (val === 1) {
+        createBoardObject({ html: `<div class="w-10 h-10 bg-amber-400 border-2 border-amber-700 rounded shadow"></div>`, w: 48, h: 48 });
+      } else if (val === 10) {
+        const blocks = Array(10).fill('<div class="h-full flex-1 border-r border-emerald-800"></div>').join('');
+        createBoardObject({ html: `<div class="w-full h-8 bg-emerald-400 border-2 border-emerald-800 rounded flex">${blocks}</div>`, w: 180, h: 40 });
+      } else {
+        createBoardObject({ html: `<div class="w-full h-full bg-sky-300 border-2 border-sky-700 rounded grid grid-cols-10 grid-rows-10">${'<div class="border border-sky-600/30"></div>'.repeat(100)}</div>`, w: 160, h: 160 });
+      }
+    }
+    function addCuisenaireRod() {
+      const colors = ['#f1f5f9','#ef4444','#22c55e','#a855f7','#eab308','#15803d','#111827','#78350f','#2563eb','#f97316'];
+      const len = Math.floor(Math.random() * 10) + 1;
+      createBoardObject({ html: `<div class="w-full h-8 rounded border border-black/30 flex items-center justify-center font-bold text-xs shadow" style="background:${colors[len-1]}; color:${len===1||len===5?'#000':'#fff'}">${toFa(len)}</div>`, w: 30 * len, h: 42 });
+    }
+    function addTenFrame() {
+      const cells = Array(10).fill(0).map(() => `<div onclick="this.classList.toggle('bg-rose-500')" class="border-2 border-slate-800 bg-white cursor-pointer transition"></div>`).join('');
+      createBoardObject({ html: `<div class="w-full h-full grid grid-cols-5 grid-rows-2 bg-white shadow">${cells}</div>`, w: 240, h: 100, type: 'tenframe' });
+    }
+    function addRuler() {
+      let ticks = '';
+      for (let i = 0; i <= 15; i++) {
+        const x = 15 + i * 24;
+        ticks += `<line x1="${x}" y1="0" x2="${x}" y2="20" stroke="#0f172a" stroke-width="2"/><text x="${x}" y="38" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">${toFa(i)}</text>`;
+      }
+      createBoardObject({ html: `<svg viewBox="0 0 390 54" class="w-full h-full bg-amber-100/75 border-2 border-slate-700 rounded">${ticks}</svg>`, w: 390, h: 58, type: 'ruler' });
+    }
+    function addProtractor() {
+      let marks = '';
+      for (let a = 0; a <= 180; a += 10) {
+        const rad = a * Math.PI / 180;
+        const x1 = 100 + 82 * Math.cos(rad), y1 = 100 - 82 * Math.sin(rad);
+        const x2 = 100 + 92 * Math.cos(rad), y2 = 100 - 92 * Math.sin(rad);
+        marks += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#0f172a" stroke-width="1.5"/>`;
+      }
+      createBoardObject({ html: `<svg viewBox="0 0 200 105" class="w-full h-full"><path d="M8,100 A92,92 0 0,1 192,100 Z" fill="rgba(56,189,248,0.32)" stroke="#0f172a" stroke-width="2.5"/>${marks}<circle cx="100" cy="100" r="4" fill="#ef4444"/></svg>`, w: 280, h: 150, type: 'protractor' });
+    }
+    function addPlaceValue() {
+      const html = `<div class="w-full h-full bg-white border-2 border-indigo-700 rounded-xl overflow-hidden flex flex-col text-slate-900 shadow">
+        <div class="grid grid-cols-3 bg-indigo-600 text-white text-xs font-bold text-center py-1">
+          <div>صدگان</div><div>دهگان</div><div>یکان</div>
+        </div>
+        <div class="grid grid-cols-3 flex-1 text-center">
+          <input type="text" value="۰" class="border-l border-slate-300 text-2xl font-black text-center outline-none">
+          <input type="text" value="۰" class="border-l border-slate-300 text-2xl font-black text-center outline-none">
+          <input type="text" value="۰" class="text-2xl font-black text-center outline-none">
+        </div>
+      </div>`;
+      createBoardObject({ html, w: 240, h: 100, type: 'placevalue' });
+    }
+    function addAnalogClock() {
+      const html = `<div class="w-full h-full bg-white border-4 border-indigo-700 rounded-full flex flex-col items-center justify-center relative shadow-lg p-1">
+        <div class="text-[11px] font-bold text-indigo-700 mb-1">ساعت آموزشی</div>
+        <div class="flex items-center gap-1 text-xs font-bold">
+          <input type="number" min="1" max="12" value="3" class="w-10 border rounded text-center" onchange="updateClock(this)">
+          :
+          <input type="number" min="0" max="59" value="15" class="w-10 border rounded text-center" onchange="updateClock(this)">
+        </div>
+        <div class="clock-readout text-lg font-black text-slate-900 mt-1">۰۳:۱۵</div>
+      </div>`;
+      createBoardObject({ html, w: 150, h: 150, type: 'clock' });
+    }
+    function updateClock(inp) {
+      const wrap = inp.closest('.board-object');
+      const [hIn, mIn] = wrap.querySelectorAll('input');
+      const hh = String(hIn.value || 1).padStart(2, '0');
+      const mm = String(mIn.value || 0).padStart(2, '0');
+      wrap.querySelector('.clock-readout').textContent = toFa(`${hh}:${mm}`);
+    }
+    function insertFormula() {
+      const val = document.getElementById('formulaInput').value.trim();
+      if (!val) return;
+      addTextObject(boardStage.clientWidth / 2 - 100, boardStage.clientHeight / 2 - 30, val);
+      document.getElementById('formulaInput').value = '';
+    }
+    function addAnimatedSticker(emoji, animCls) {
+      createBoardObject({ html: `<div class="text-6xl ${animCls}">${emoji}</div>`, w: 90, h: 90, type: 'sticker' });
+    }
+    function setBackground(t) { state.bgType = t; renderBackground(); toast('پس‌زمینه تغییر کرد'); }
+
+    // Upload custom background
+    document.getElementById('bgFileInput').addEventListener('change', e => {
+      const file = e.target.files[0]; if (!file) return;
+      const img = new Image();
+      img.onload = () => { state.bgImage = img; state.bgType = 'image'; renderBackground(); toast('تصویر پس‌زمینه اعمال شد'); };
+      img.src = URL.createObjectURL(file);
+    });
+
+    // Upload custom sticker/GIF
+    document.getElementById('stickerFileInput').addEventListener('change', e => {
+      const file = e.target.files[0]; if (!file) return;
+      const url = URL.createObjectURL(file);
+      createBoardObject({ html: `<img src="${url}" class="w-full h-full object-contain rounded-lg pointer-events-none">`, w: 150, h: 150, type: 'sticker' });
+    });
+
+    // =========================================================================
+    // 10. SPOTLIGHT, CURTAINS & TIMER
+    // =========================================================================
+    function toggleSpotlight() {
+      document.getElementById('spotlightCircle').classList.toggle('hidden');
+    }
+    (function setupSpotlight() {
+      const sp = document.getElementById('spotlightCircle');
+      const rs = document.getElementById('spotlightResize');
+      sp.addEventListener('pointerdown', e => {
+        if (e.target === rs) return;
+        const sx = e.clientX - sp.offsetLeft, sy = e.clientY - sp.offsetTop;
+        sp.setPointerCapture(e.pointerId);
+        const mv = ev => { sp.style.left = (ev.clientX - sx) + 'px'; sp.style.top = (ev.clientY - sy) + 'px'; };
+        const up = () => { sp.removeEventListener('pointermove', mv); sp.removeEventListener('pointerup', up); };
+        sp.addEventListener('pointermove', mv); sp.addEventListener('pointerup', up);
+      });
+      rs.addEventListener('pointerdown', e => {
+        e.stopPropagation(); rs.setPointerCapture(e.pointerId);
+        const sx = e.clientX, sw = sp.offsetWidth;
+        const mv = ev => { const nw = Math.max(90, sw + (sx - ev.clientX)); sp.style.width = nw + 'px'; sp.style.height = nw + 'px'; };
+        const up = () => { rs.removeEventListener('pointermove', mv); rs.removeEventListener('pointerup', up); };
+        rs.addEventListener('pointermove', mv); rs.addEventListener('pointerup', up);
+      });
+    })();
+
+    function toggleCurtain(id) { document.getElementById(id).classList.toggle('hidden'); }
+    ['curtainTop', 'curtainBottom'].forEach(id => {
+      const c = document.getElementById(id);
+      c.addEventListener('pointerdown', e => {
+        c.setPointerCapture(e.pointerId);
+        const sy = e.clientY, sh = c.offsetHeight;
+        const mv = ev => {
+          const dy = id === 'curtainTop' ? (ev.clientY - sy) : (sy - ev.clientY);
+          c.style.height = Math.max(40, Math.min(boardStage.clientHeight - 40, sh + dy)) + 'px';
+        };
+        const up = () => { c.removeEventListener('pointermove', mv); c.removeEventListener('pointerup', up); };
+        c.addEventListener('pointermove', mv); c.addEventListener('pointerup', up);
+      });
+    });
+
+    // Timer
+    let timerSec = 60, timerDefault = 60, timerInt = null;
+    function updateTimerUI() {
+      const m = String(Math.floor(timerSec / 60)).padStart(2, '0');
+      const s = String(timerSec % 60).padStart(2, '0');
+      document.getElementById('timerDisplay').textContent = toFa(`${m}:${s}`);
+    }
+    function setTimerSec(sec) { timerSec = sec; timerDefault = sec; updateTimerUI(); }
+    function toggleTimer() {
+      const btn = document.getElementById('timerStartBtn');
+      if (timerInt) { clearInterval(timerInt); timerInt = null; btn.textContent = 'ادامه'; return; }
+      btn.textContent = 'توقف';
+      timerInt = setInterval(() => {
+        if (timerSec <= 0) { clearInterval(timerInt); timerInt = null; btn.textContent = 'شروع'; toast('زمان به پایان رسید!'); return; }
+        timerSec--; updateTimerUI();
+      }, 1000);
+    }
+    function resetTimer() { clearInterval(timerInt); timerInt = null; timerSec = timerDefault; updateTimerUI(); document.getElementById('timerStartBtn').textContent = 'شروع'; }
+
+    // =========================================================================
+    // 11. BOOK / PDF & SMART GRID / SYMMETRY DETECTION
+    // =========================================================================
+    document.getElementById('bookFileInput').addEventListener('change', async e => {
+      const file = e.target.files[0]; if (!file) return;
+      if (file.type === 'application/pdf' && window.pdfjsLib) {
+        const buf = await file.arrayBuffer();
+        state.pdfDoc = await pdfjsLib.getDocument({ data: buf }).promise;
+        state.pdfPage = 1;
+        state.pdfTotal = state.pdfDoc.numPages;
+        await renderPdfPage(1);
+        toast(`فایل PDF بارگذاری شد (${toFa(state.pdfTotal)} صفحه)`);
+      } else {
+        const img = new Image();
+        img.onload = () => {
+          state.pdfDoc = null; state.bookImg = img;
+          bookCanvas.width = img.width; bookCanvas.height = img.height;
+          bookCtx.drawImage(img, 0, 0);
+          state.bookZoom = Math.min(boardStage.clientWidth / img.width, boardStage.clientHeight / img.height, 1);
+          state.bookPanX = (boardStage.clientWidth - img.width * state.bookZoom) / 2;
+          state.bookPanY = 16;
+          updateBookTransform();
+          toast('تصویر صفحه کتاب بارگذاری شد');
+        };
+        img.src = URL.createObjectURL(file);
+      }
+    });
+
+    async function renderPdfPage(num) {
+      if (!state.pdfDoc) return;
+      const page = await state.pdfDoc.getPage(num);
+      const vp = page.getViewport({ scale: 1.5 });
+      bookCanvas.width = vp.width; bookCanvas.height = vp.height;
+      await page.render({ canvasContext: bookCtx, viewport: vp }).promise;
+      state.bookZoom = Math.min(boardStage.clientWidth / vp.width, boardStage.clientHeight / vp.height, 1);
+      state.bookPanX = (boardStage.clientWidth - vp.width * state.bookZoom) / 2;
+      state.bookPanY = 12;
+      updateBookTransform();
+      const badge = document.getElementById('pdfPageBadge');
+      if (badge) badge.textContent = `${toFa(state.pdfPage)} / ${toFa(state.pdfTotal)}`;
+    }
+    function changePdfPage(delta) {
+      if (!state.pdfDoc) return;
+      const next = Math.max(1, Math.min(state.pdfTotal, state.pdfPage + delta));
+      if (next !== state.pdfPage) { state.pdfPage = next; renderPdfPage(next); }
+    }
+    function zoomBook(d) { state.bookZoom = Math.max(0.3, Math.min(3, state.bookZoom + d)); updateBookTransform(); }
+    function updateBookTransform() { bookInner.style.transform = `translate(${state.bookPanX}px, ${state.bookPanY}px) scale(${state.bookZoom})`; }
+    function toggleBookPan() { state.bookPanMode = !state.bookPanMode; toast(state.bookPanMode ? 'حالت جابجایی کتاب فعال شد' : 'حالت جابجایی کتاب غیرفعال شد'); }
+    function clearBook() { state.pdfDoc = null; state.bookImg = null; bookCtx.clearRect(0, 0, bookCanvas.width, bookCanvas.height); toast('کتاب حذف شد'); }
+
+    // Smart Grid & Symmetry Overlay
+    function toggleSmartGrid() {
+      state.gridActive = !state.gridActive;
+      if (state.gridActive) {
+        const w = Math.min(360, boardStage.clientWidth - 40);
+        state.gridRect = { x: (boardStage.clientWidth - w) / 2, y: 60, w, h: w };
+        state.gridCells = Array.from({ length: state.gridRows }, () => Array(state.gridCols).fill(null));
+        state.gridAxisX = state.gridRect.x + state.gridRect.w / 2;
+        renderSmartGrid();
+        toast('تشخیص جدول و محور تقارن فعال شد -- روی خانه‌ها بکشید');
+      } else {
+        gridCtx.clearRect(0, 0, gridDetectCanvas.width, gridDetectCanvas.height);
+      }
+    }
+    function renderSmartGrid() {
+      gridCtx.clearRect(0, 0, gridDetectCanvas.width, gridDetectCanvas.height);
+      const { x, y, w, h } = state.gridRect;
+      const cw = w / state.gridCols, ch = h / state.gridRows;
+      for (let r = 0; r < state.gridRows; r++) {
+        for (let c = 0; c < state.gridCols; c++) {
+          if (state.gridCells[r][c]) {
+            gridCtx.fillStyle = state.gridCells[r][c];
+            gridCtx.fillRect(x + c * cw, y + r * ch, cw, ch);
+          }
+          gridCtx.strokeStyle = 'rgba(79,70,229,0.55)';
+          gridCtx.lineWidth = 1.5;
+          gridCtx.strokeRect(x + c * cw, y + r * ch, cw, ch);
+        }
+      }
+      // Symmetry axis
+      gridCtx.save();
+      gridCtx.strokeStyle = '#ef4444';
+      gridCtx.lineWidth = 3;
+      gridCtx.setLineDash([8, 6]);
+      gridCtx.beginPath();
+      gridCtx.moveTo(state.gridAxisX, y - 16);
+      gridCtx.lineTo(state.gridAxisX, y + h + 16);
+      gridCtx.stroke();
+      gridCtx.restore();
+    }
+    function toggleGridCellAt(px, py, dragOnly = false) {
+      const { x, y, w, h } = state.gridRect;
+      if (px < x || px > x + w || py < y || py > y + h) return false;
+      const c = Math.floor((px - x) / (w / state.gridCols));
+      const r = Math.floor((py - y) / (h / state.gridRows));
+      if (r >= 0 && r < state.gridRows && c >= 0 && c < state.gridCols) {
+        state.gridCells[r][c] = dragOnly ? state.color : (state.gridCells[r][c] ? null : state.color);
+        renderSmartGrid();
+        return true;
+      }
+      return false;
+    }
+    function autoMirrorGrid() {
+      if (!state.gridActive) { toast('ابتدا تشخیص جدول را فعال کنید'); return; }
+      for (let r = 0; r < state.gridRows; r++) {
+        for (let c = 0; c < state.gridCols; c++) {
+          if (state.gridCells[r][c]) {
+            const mc = state.gridCols - 1 - c;
+            state.gridCells[r][mc] = state.gridCells[r][c];
+          }
+        }
+      }
+      renderSmartGrid();
+      toast('قرینه با موفقیت تکمیل شد');
+    }
+
+    // =========================================================================
+    // 12. EMBED HTML GAME (CLEAN SHARE LINK WITHOUT .HTML IN URL)
+    // =========================================================================
+    let lastShareUrl = '';
+    document.getElementById('htmlGameFileInput').addEventListener('change', e => {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const htmlContent = reader.result;
+        const id = 'g' + Math.random().toString(36).slice(2, 9);
+        try { localStorage.setItem('takhteh_game_' + id, htmlContent); } catch (err) {}
+        const basePath = window.location.origin + window.location.pathname.replace(/\.html$/i, '');
+        lastShareUrl = `${basePath}#play/${id}`;
+        document.getElementById('shareLinkInfo').textContent = `لینک آماده شد: ${lastShareUrl}`;
+        document.getElementById('copyShareLinkBtn').classList.remove('hidden');
+        toast('لینک مستقیم بازی بدون پسوند ساخته شد!');
+      };
+      reader.readAsText(file, 'utf-8');
+    });
+    function copyShareGameLink() {
+      if (!lastShareUrl) return;
+      const ta = document.createElement('textarea');
+      ta.value = lastShareUrl;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      toast('لینک بازی کپی شد!');
+    }
+
+    // =========================================================================
+    // 13. FLOATING CALCULATOR & VIDEO/AUDIO RECORDING
+    // =========================================================================
+    document.getElementById('toggleCalcBtn').onclick = () => document.getElementById('floatingCalc').classList.toggle('hidden');
+    let calcExpr = '';
+    function calcPress(v) { calcExpr += v; document.getElementById('calcDisplay').textContent = toFa(calcExpr || '0'); }
+    function calcClear() { calcExpr = ''; document.getElementById('calcDisplay').textContent = '۰'; }
+    function calcBack() { calcExpr = calcExpr.slice(0, -1); document.getElementById('calcDisplay').textContent = toFa(calcExpr || '0'); }
+    function calcEval() {
+      try {
+        const res = Function('"use strict";return (' + calcExpr + ')')();
+        calcExpr = String(res);
+        document.getElementById('calcDisplay').textContent = toFa(calcExpr);
+      } catch { toast('عبارت نامعتبر است'); }
+    }
+    function sendCalcToBoard() {
+      addTextObject(boardStage.clientWidth / 2 - 80, boardStage.clientHeight / 2 - 30, toFa(calcExpr || '0'));
+      toast('نتیجه روی تخته قرار گرفت');
+    }
+
+    // Make Calculator & Timer draggable
+    function makeDraggable(boxId, headerId) {
+      const box = document.getElementById(boxId);
+      const hdr = document.getElementById(headerId);
+      hdr.addEventListener('pointerdown', e => {
+        if (e.target.tagName === 'BUTTON') return;
+        const sx = e.clientX - box.offsetLeft, sy = e.clientY - box.offsetTop;
+        hdr.setPointerCapture(e.pointerId);
+        const mv = ev => { box.style.left = (ev.clientX - sx) + 'px'; box.style.top = (ev.clientY - sy) + 'px'; box.style.right = 'auto'; box.style.bottom = 'auto'; };
+        const up = () => { hdr.removeEventListener('pointermove', mv); hdr.removeEventListener('pointerup', up); };
+        hdr.addEventListener('pointermove', mv); hdr.addEventListener('pointerup', up);
+      });
+    }
+    makeDraggable('floatingCalc', 'calcDragHeader');
+    makeDraggable('floatingTimer', 'timerDragHeader');
+
+    // Screen/Board Recording via MediaRecorder
+    document.getElementById('toggleRecBtn').onclick = async () => {
+      const lbl = document.getElementById('recLabel');
+      const dot = document.getElementById('recDot');
+      if (state.recorder && state.recorder.state !== 'inactive') {
+        state.recorder.stop();
+        lbl.textContent = 'ضبط';
+        dot.classList.remove('animate-ping');
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+        state.recChunks = [];
+        state.recorder = new MediaRecorder(stream);
+        state.recorder.ondataavailable = e => { if (e.data.size > 0) state.recChunks.push(e.data); };
+        state.recorder.onstop = () => {
+          const blob = new Blob(state.recChunks, { type: 'video/webm' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'takhtehyar-lesson.webm';
+          a.click();
+          toast('ویدئوی تدریس ذخیره شد');
+        };
+        state.recorder.start();
+        lbl.textContent = 'توقف';
+        dot.classList.add('animate-ping');
+        toast('ضبط تدریس آغاز شد');
+      } catch (err) {
+        toast('دسترسی ضبط صفحه داده نشد');
+      }
+    };
+  </script>
+</body>
+</html>
+```
